@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+*/node_modules/
+
+# Production Build outputs
+dist/
+frontend/dist/
+build/
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Editor & OS files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# Temporary scrape cache & dumps
+*.dump.html
+free_resource_dump.html
+course_dump.html
+lang_pages_result.json

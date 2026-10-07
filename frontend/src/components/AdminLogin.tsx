@@ -1,0 +1,127 @@
+import React, { useState } from 'react';
+import { Lock, User, ShieldCheck, ArrowLeft, AlertCircle } from 'lucide-react';
+
+interface AdminLoginProps {
+  onSuccess: () => void;
+  onCancel: () => void;
+}
+
+export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess, onCancel }) => {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(false);
+
+  // Read credentials from .env with fallback
+  const ENV_USERNAME = import.meta.env.VITE_ADMIN_USERNAME || 'admin';
+  const ENV_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'admin123';
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (username.trim() === ENV_USERNAME && password === ENV_PASSWORD) {
+      sessionStorage.setItem('admin_authenticated', 'true');
+      setError(false);
+      onSuccess();
+    } else {
+      setError(true);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#18191b] text-white flex flex-col justify-center items-center p-4 font-['DM_Sans']">
+      
+      {/* Background ambient light */}
+      <div className="absolute top-1/3 w-80 h-80 bg-[#f97316]/10 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="w-full max-w-md bg-zinc-900/90 border border-zinc-800 rounded-2xl shadow-2xl p-8 relative z-10 backdrop-blur-md">
+        
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="w-14 h-14 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-[#f97316] flex items-center justify-center mx-auto mb-4 shadow-inner">
+            <ShieldCheck size={28} />
+          </div>
+          <h2 className="text-2xl font-bold text-white font-['Poppins'] tracking-wide">
+            Travel &amp; Trade Console
+          </h2>
+          <p className="text-xs text-zinc-400 mt-1.5">
+            Admin verification required to access dashboard
+          </p>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          
+          {error && (
+            <div className="p-3 bg-rose-950/60 border border-rose-800 rounded-xl text-rose-300 text-xs flex items-center gap-2">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>Invalid Username or Password. Check your .env configuration.</span>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+              Username
+            </label>
+            <div className="relative">
+              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={16} />
+              <input
+                type="text"
+                required
+                autoFocus
+                placeholder="Enter admin username"
+                value={username}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  setError(false);
+                }}
+                className="w-full pl-10 pr-4 py-3 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#f97316] transition-all"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={16} />
+              <input
+                type="password"
+                required
+                placeholder="Enter password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setError(false);
+                }}
+                className="w-full pl-10 pr-4 py-3 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#f97316] transition-all"
+              />
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              className="w-full py-3.5 bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-200 shadow-md hover:shadow-xl active:scale-98 cursor-pointer"
+            >
+              Sign In to Console
+            </button>
+          </div>
+        </form>
+
+        {/* Footer info & Cancel */}
+        <div className="mt-8 pt-6 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500">
+          <button
+            onClick={onCancel}
+            className="flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+          >
+            <ArrowLeft size={13} />
+            <span>Back to Website</span>
+          </button>
+          <span className="text-[11px] text-zinc-600">Travel &amp; Trade Management v2.4</span>
+        </div>
+
+      </div>
+    </div>
+  );
+};
