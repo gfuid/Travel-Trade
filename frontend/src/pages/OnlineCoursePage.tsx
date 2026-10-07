@@ -300,50 +300,65 @@ export const OnlineCoursePage: React.FC = () => {
 
       {/* Registration Modal */}
       {selectedModule && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 sm:p-8 relative">
-            <button
-              onClick={() => setSelectedModule(null)}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-black"
-            >
-              <X size={20} />
-            </button>
-
-            {submitted ? (
-              <div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-                  <CheckCircle2 size={32} />
-                </div>
-                <h3 className="text-xl font-bold font-['Poppins'] text-zinc-900">
-                  Registration Confirmed!
+        <div 
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm p-3 sm:p-6 flex justify-center items-start sm:items-center"
+          onClick={() => setSelectedModule(null)}
+        >
+          <div 
+            className="relative w-full max-w-md bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-zinc-200 overflow-hidden flex flex-col my-auto max-h-[92dvh] sm:max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Modal Header with prominent close button */}
+            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-5 py-3.5 border-b border-zinc-100 flex items-center justify-between shadow-2xs">
+              <div className="min-w-0 pr-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#f97316]">
+                  Module {selectedModule.num} Registration
+                </span>
+                <h3 className="text-sm sm:text-base font-bold text-zinc-900 font-['Poppins'] truncate">
+                  {selectedModule.title}
                 </h3>
-                <p className="text-xs text-zinc-600 leading-relaxed">
-                  Thank you, <strong>{regForm.name}</strong>. Class details and attendance link for <strong>Module {selectedModule.num}: {selectedModule.title}</strong> have been sent to <strong>{regForm.email}</strong>.
-                </p>
-                <div className="pt-2">
-                  <button
-                    onClick={() => setSelectedModule(null)}
-                    className="px-6 py-2.5 bg-[#18181a] text-white text-xs font-bold uppercase rounded-lg"
-                  >
-                    Done
-                  </button>
-                </div>
               </div>
-            ) : (
-              <div>
-                <div className="mb-5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#f97316]">
-                    Module {selectedModule.num} Registration
-                  </span>
-                  <h3 className="text-lg font-bold text-zinc-900 font-['Poppins'] mt-1">
-                    {selectedModule.title}
+              <button
+                type="button"
+                onClick={() => setSelectedModule(null)}
+                aria-label="Close registration"
+                className="w-10 h-10 rounded-full bg-zinc-100 hover:bg-zinc-200 active:bg-zinc-300 text-zinc-800 flex items-center justify-center cursor-pointer border border-zinc-300 shrink-0 shadow-2xs"
+              >
+                <X size={20} className="stroke-[2.5]" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-5 sm:p-7 flex-1 overscroll-contain">
+              {submitted ? (
+                <div className="text-center py-6 space-y-4">
+                  <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto ring-8 ring-emerald-50">
+                    <CheckCircle2 size={32} />
+                  </div>
+                  <h3 className="text-xl font-bold font-['Poppins'] text-zinc-900">
+                    Registration Confirmed!
                   </h3>
-                  <div className="flex items-center gap-3 text-xs text-zinc-500 mt-1">
-                    <span>Batch: <strong>{selectedModule.batch}</strong></span>
-                    <span>•</span>
-                    <span>Fees: <strong>{selectedModule.fees}</strong></span>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    Thank you, <strong>{regForm.name}</strong>. Class details and attendance link for <strong>Module {selectedModule.num}: {selectedModule.title}</strong> have been sent to <strong>{regForm.email}</strong>.
+                  </p>
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedModule(null)}
+                      className="px-6 py-2.5 bg-[#18181a] hover:bg-black text-white text-xs font-bold uppercase rounded-xl cursor-pointer"
+                    >
+                      Done
+                    </button>
                   </div>
                 </div>
+              ) : (
+                <div>
+                  <div className="mb-4">
+                    <div className="flex items-center gap-3 text-xs text-zinc-600 font-semibold bg-zinc-50 p-2.5 rounded-xl border border-zinc-200">
+                      <span>Batch: <strong className="text-zinc-900">{selectedModule.batch}</strong></span>
+                      <span>•</span>
+                      <span>Fees: <strong className="text-[#f97316]">{selectedModule.fees}</strong></span>
+                    </div>
+                  </div>
 
                 <form onSubmit={handleRegister} className="space-y-3.5">
                   <div>
@@ -403,6 +418,7 @@ export const OnlineCoursePage: React.FC = () => {
                 </form>
               </div>
             )}
+            </div>
           </div>
         </div>
       )}

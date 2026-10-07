@@ -1364,15 +1364,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* MODAL: ADD / EDIT MARKET RATE */}
       {rateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-zinc-950 w-full max-w-md rounded-2xl border border-zinc-800 shadow-2xl p-6 space-y-4">
+        <div 
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 flex justify-center items-start sm:items-center"
+          onClick={() => setRateModalOpen(false)}
+        >
+          <div 
+            className="bg-zinc-950 w-full max-w-md rounded-2xl border border-zinc-800 shadow-2xl p-6 space-y-4 my-auto max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <h3 className="text-lg font-bold text-white">
                 {editingRateId ? 'Edit Rate' : 'Add Commodity Rate'}
               </h3>
               <button
+                type="button"
                 onClick={() => setRateModalOpen(false)}
-                className="text-zinc-500 hover:text-white"
+                className="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer border border-zinc-700"
               >
                 ✕
               </button>
@@ -1463,15 +1470,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* MODAL: ADD / EDIT PRODUCT */}
       {prodModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-zinc-950 w-full max-w-md rounded-2xl border border-zinc-800 shadow-2xl p-6 space-y-4">
+        <div 
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 flex justify-center items-start sm:items-center"
+          onClick={() => setProdModalOpen(false)}
+        >
+          <div 
+            className="bg-zinc-950 w-full max-w-md rounded-2xl border border-zinc-800 shadow-2xl p-6 space-y-4 my-auto max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <h3 className="text-lg font-bold text-white">
                 {editingProdId ? 'Edit Product' : 'Add Product'}
               </h3>
               <button
+                type="button"
                 onClick={() => setProdModalOpen(false)}
-                className="text-zinc-500 hover:text-white"
+                className="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer border border-zinc-700"
               >
                 ✕
               </button>

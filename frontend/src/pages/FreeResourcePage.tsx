@@ -127,48 +127,63 @@ export const FreeResourcePage: React.FC = () => {
 
       {/* Guide Delivery Modal */}
       {activeItem && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 sm:p-8 relative">
-            <button
-              onClick={() => setActiveItem(null)}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-black"
-            >
-              <X size={20} />
-            </button>
-
-            {delivered ? (
-              <div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-                  <CheckCircle2 size={32} />
-                </div>
-                <h3 className="text-xl font-bold text-zinc-900 font-['Poppins']">
-                  Guide Sent to Your Inbox!
+        <div 
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm p-3 sm:p-6 flex justify-center items-start sm:items-center"
+          onClick={() => setActiveItem(null)}
+        >
+          <div 
+            className="relative w-full max-w-md bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-zinc-200 overflow-hidden flex flex-col my-auto max-h-[92dvh] sm:max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Modal Header with prominent close button */}
+            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-5 py-3.5 border-b border-zinc-100 flex items-center justify-between shadow-2xs">
+              <div className="min-w-0 pr-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#f97316]">
+                  Free Delivery
+                </span>
+                <h3 className="text-sm sm:text-base font-bold text-zinc-900 font-['Poppins'] truncate">
+                  {activeItem.title}
                 </h3>
-                <p className="text-xs text-zinc-600 leading-relaxed">
-                  We've delivered <strong>{activeItem.title}</strong> to <strong>{email}</strong>. Please check your inbox or spam folder.
-                </p>
-                <div className="pt-2">
-                  <button
-                    onClick={() => setActiveItem(null)}
-                    className="px-6 py-2.5 bg-[#18181a] text-white text-xs font-bold uppercase rounded-lg"
-                  >
-                    Done
-                  </button>
-                </div>
               </div>
-            ) : (
-              <div>
-                <div className="mb-5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#f97316]">
-                    Free Delivery
-                  </span>
-                  <h3 className="text-lg font-bold text-zinc-900 font-['Poppins'] mt-1">
-                    {activeItem.title}
+              <button
+                type="button"
+                onClick={() => setActiveItem(null)}
+                aria-label="Close dialog"
+                className="w-10 h-10 rounded-full bg-zinc-100 hover:bg-zinc-200 active:bg-zinc-300 text-zinc-800 flex items-center justify-center cursor-pointer border border-zinc-300 shrink-0 shadow-2xs"
+              >
+                <X size={20} className="stroke-[2.5]" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-5 sm:p-7 flex-1 overscroll-contain">
+              {delivered ? (
+                <div className="text-center py-6 space-y-4">
+                  <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto ring-8 ring-emerald-50">
+                    <CheckCircle2 size={32} />
+                  </div>
+                  <h3 className="text-xl font-bold text-zinc-900 font-['Poppins']">
+                    Guide Sent to Your Inbox!
                   </h3>
-                  <p className="text-xs text-zinc-500 mt-1">
-                    Enter your name and email to receive this comprehensive report directly in your inbox.
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    We've delivered <strong>{activeItem.title}</strong> to <strong>{email}</strong>. Please check your inbox or spam folder.
                   </p>
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveItem(null)}
+                      className="px-6 py-2.5 bg-[#18181a] hover:bg-black text-white text-xs font-bold uppercase rounded-xl cursor-pointer"
+                    >
+                      Done
+                    </button>
+                  </div>
                 </div>
+              ) : (
+                <div>
+                  <div className="mb-4">
+                    <p className="text-xs text-zinc-500">
+                      Enter your name and email to receive this comprehensive report directly in your inbox.
+                    </p>
+                  </div>
 
                 <form onSubmit={handleRequest} className="space-y-4">
                   <div>
@@ -207,6 +222,7 @@ export const FreeResourcePage: React.FC = () => {
                 </form>
               </div>
             )}
+            </div>
           </div>
         </div>
       )}

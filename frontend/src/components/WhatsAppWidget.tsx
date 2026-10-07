@@ -13,7 +13,7 @@ export const WhatsAppWidget: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2.5 select-none">
+    <div className="fixed bottom-6 right-6 z-50 hidden md:flex flex-col items-end gap-2.5 select-none">
       
       {/* Expanded Tactile Chat Memo Card */}
       {expanded && (
