@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Lock, User, ShieldCheck, ArrowLeft, AlertCircle } from 'lucide-react';
+import { getSupabase } from '../services/supabaseClient';
 
 interface AdminLoginProps {
   onSuccess: () => void;
@@ -7,24 +8,33 @@ interface AdminLoginProps {
 }
 
 export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess, onCancel }) => {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  // Read credentials from .env with fallback
-  const ENV_USERNAME = import.meta.env.VITE_ADMIN_USERNAME || 'admin';
-  const ENV_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'admin123';
-
-  const handleSubmit = (e: React.FormEvent) => {
+  // Login is verified by Supabase Auth on the server. No credentials live in the frontend bundle.
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (username.trim() === ENV_USERNAME && password === ENV_PASSWORD) {
-      sessionStorage.setItem('admin_authenticated', 'true');
-      setError(false);
-      onSuccess();
-    } else {
-      setError(true);
+    const supabase = getSupabase();
+    if (!supabase) {
+      setError('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in frontend/.env and rebuild.');
+      return;
     }
+
+    setLoading(true);
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    setLoading(false);
+
+    if (authError) {
+      setError('Invalid email or password.');
+      return;
+    }
+    setError('');
+    onSuccess();
   };
 
   return (
@@ -54,25 +64,26 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess, onCancel }) =
           {error && (
             <div className="p-3 bg-rose-950/60 border border-rose-800 rounded-xl text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle size={16} className="shrink-0" />
-              <span>Invalid Username or Password. Check your .env configuration.</span>
+              <span>{error}</span>
             </div>
           )}
 
           <div>
             <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
-              Username
+              Email
             </label>
             <div className="relative">
               <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={16} />
               <input
-                type="text"
+                type="email"
                 required
                 autoFocus
-                placeholder="Enter admin username"
-                value={username}
+                autoComplete="username"
+                placeholder="Enter admin email"
+                value={email}
                 onChange={(e) => {
-                  setUsername(e.target.value);
-                  setError(false);
+                  setEmail(e.target.value);
+                  setError('');
                 }}
                 className="w-full pl-10 pr-4 py-3 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#f97316] transition-all"
               />
@@ -88,11 +99,12 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess, onCancel }) =
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  setError(false);
+                  setError('');
                 }}
                 className="w-full pl-10 pr-4 py-3 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#f97316] transition-all"
               />
@@ -102,9 +114,10 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess, onCancel }) =
           <div className="pt-2">
             <button
               type="submit"
-              className="w-full py-3.5 bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-200 shadow-md hover:shadow-xl active:scale-98 cursor-pointer"
+              disabled={loading}
+              className="w-full disabled:opacity-60 py-3.5 bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-200 shadow-md hover:shadow-xl active:scale-98 cursor-pointer"
             >
-              Sign In to Console
+              {loading ? 'Signing In...' : 'Sign In to Console'}
             </button>
           </div>
         </form>

@@ -61,9 +61,7 @@
    npm run dev
    ```
 4. Open your browser at `http://localhost:5173`.
-5. Visit `http://localhost:5173/admin` to verify the Admin Panel:
-   - **Default Username:** `admin`
-   - **Default Password:** `admin123`
+5. The Admin Panel (`http://localhost:5173/admin`) needs Supabase first. Finish Phases 2 and 3, then log in with your Supabase admin email and password.
 
 ---
 
@@ -84,6 +82,14 @@
    - Open [`supabase_setup.sql`](./supabase_setup.sql) from this project folder, copy all code, and paste it into the Supabase SQL editor.
    - Click the green **Run** button.
    - You will see: *"Blogs table and storage bucket created successfully!"*.
+5. Create the admin login:
+   - Go to **Authentication** ➔ **Users** ➔ **Add user** ➔ **Create new user**. Enter your email and a strong password, and tick **Auto Confirm User**.
+   - In **SQL Editor**, run (with your email):
+     ```sql
+     INSERT INTO public.admin_users (email) VALUES ('you@example.com');
+     ```
+   - Only emails in `admin_users` can add, edit or delete blogs and images. Everyone else can only read.
+   - Recommended: **Authentication** ➔ **Sign In / Providers** ➔ turn off **Allow new users to sign up**.
 
 ---
 
@@ -93,24 +99,18 @@
 2. Copy these two values:
    - **Project URL** (looks like `https://abcdefghijkl.supabase.co`)
    - **Project API keys (anon / public)** (starts with `eyJhbGciOiJIUzI1...`)
-3. Open your Travel-Trade website at `http://localhost:5173/admin`:
-   - Click on the **Settings** tab in the admin sidebar.
-   - Paste your **Supabase Project URL** into the first box.
-   - Paste your **Supabase Anon Key** into the second box.
-   - Click **Save Settings**.
+3. Put both values in `frontend/.env` (copy `frontend/.env.example`), then restart `npm run dev`:
+   ```env
+   VITE_SUPABASE_URL=https://your-project-id.supabase.co
+   VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+   ```
+   Open `http://localhost:5173/admin` and log in with the admin email and password from Phase 2.
 4. Test Connection:
    - Click **Test Connection**. A green badge will confirm: *"Connected to Supabase database successfully!"*.
 5. Seed All 87 Articles in One Click:
    - Click **Sync All 87 Scraped Blogs to Supabase**.
    - In 5 seconds, all 87 pre-extracted articles in 7 languages (English, Thai, Vietnamese, French, Arabic, etc.) will be uploaded to your cloud database!
 
-*(Optional: You can also put these directly into `frontend/.env` file):*
-```env
-VITE_ADMIN_USERNAME=admin
-VITE_ADMIN_PASSWORD=admin123
-VITE_SUPABASE_URL=https://your-project-id.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-```
 
 ---
 
@@ -165,12 +165,9 @@ To ensure direct page refreshes (like `/services`, `/blog`, `/admin`) work witho
 
 ### 📍 Phase 6: Security & Maintenance Best Practices
 
-1. **Change Default Admin Password**:
-   - Edit `frontend/.env`:
-     ```env
-     VITE_ADMIN_USERNAME=your_secret_admin_username
-     VITE_ADMIN_PASSWORD=your_strong_secret_password_here
-     ```
+1. **Admin Password**:
+   - Never put passwords in `VITE_*` variables. Everything with `VITE_` is copied into the public JS bundle.
+   - To change the admin password, use Supabase ➔ **Authentication** ➔ **Users**.
 2. **Download Regular Backups (1-Click)**:
    - In Admin Dashboard, you can click **Export Database Backup** anytime to download a full `.json` copy of all blogs, products, market rates, and inquiries to your computer.
 3. **Monitor Supabase Free Tier Usage**:
@@ -200,10 +197,3 @@ No, Supabase does not charge automatically unless you manually upgrade to a Pro 
 - **Data & Storage Service:** [`frontend/src/services/storageService.ts`](./frontend/src/services/storageService.ts)
 - **Admin Dashboard Component:** [`frontend/src/components/AdminDashboard.tsx`](./frontend/src/components/AdminDashboard.tsx)
 - **Environment Configuration:** [`frontend/.env`](./frontend/.env)
-
-
-
-
-
-
-QQBM$$S8@f2j5v4

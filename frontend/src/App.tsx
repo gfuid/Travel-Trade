@@ -27,6 +27,7 @@ import { OurStoryPage } from './pages/OurStoryPage';
 import { BlogListPage } from './pages/BlogListPage';
 import { BlogDetailPage } from './pages/BlogDetailPage';
 import { storageService } from './services/storageService';
+import { getSupabase } from './services/supabaseClient';
 import { useScrollReveal } from './hooks/useScrollReveal';
 
 export function App() {
@@ -74,9 +75,6 @@ export function App() {
     } else {
       document.title = 'Athish Ravikanth | Travel & Trade - International Trade & Agri Export Specialist';
     }
-
-    const auth = sessionStorage.getItem('admin_authenticated') === 'true';
-    setIsAuthenticated(auth);
   };
 
 
@@ -95,6 +93,19 @@ export function App() {
       window.removeEventListener('popstate', syncRouteFromLocation);
       window.removeEventListener('hashchange', syncRouteFromLocation);
     };
+  }, []);
+
+  // Admin auth comes from the Supabase Auth session (verified server-side, enforced by RLS).
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      setIsAuthenticated(Boolean(data.session));
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthenticated(Boolean(session));
+    });
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   const refreshAllData = async () => {
@@ -120,6 +131,7 @@ export function App() {
   };
 
   const handleExitAdmin = () => {
+    getSupabase()?.auth.signOut();
     handleNavigate('/');
     refreshAllData();
   };
