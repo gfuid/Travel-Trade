@@ -31,7 +31,7 @@ export const BlogDetailPage: React.FC<BlogDetailPageProps> = ({
     document.title = `${blog.name} | Travel & Trade`;
   }, [blog]);
 
-  const blogUrl = blog.url || `${window.location.origin}/blog/${blog.slug}`;
+  const blogUrl = `${window.location.origin}/blog/${blog.slug}`;
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(blogUrl).then(() => {

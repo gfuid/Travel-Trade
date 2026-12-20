@@ -23,7 +23,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
 
   const handleCopyUrl = (blog: BlogItem, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const blogUrl = blog.url || `${window.location.origin}/blog/${blog.slug}`;
+    const blogUrl = `${window.location.origin}/blog/${blog.slug}`;
     navigator.clipboard.writeText(blogUrl).then(() => {
       setCopiedSlug(blog.slug);
       setTimeout(() => setCopiedSlug(null), 2500);
