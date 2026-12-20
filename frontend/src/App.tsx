@@ -12,6 +12,7 @@ import { SkillsSection } from './components/SkillsSection';
 import { BlogSection } from './components/BlogSection';
 import { VideoInsights } from './components/VideoInsights';
 import { LeadMagnetSection } from './components/LeadMagnetSection';
+import { CrmSection } from './components/CrmSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
@@ -371,6 +372,9 @@ export function App() {
 
         {/* 10. Export Playbook Lead Magnet */}
         <LeadMagnetSection />
+
+        {/* 10b. Travel-Trade CRM */}
+        <CrmSection />
 
         {/* 11. Direct Trade Desk RFQ & Sourcing Form */}
         <ContactSection

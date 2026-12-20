@@ -230,6 +230,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavClick, onOpenAdmin, onOpenQ
                 </button>
               </li>
               <li>
+                <a
+                  href="https://crm.travel-trade.co.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#f97316] transition-colors text-left font-medium text-zinc-900"
+                >
+                  Travel-Trade CRM &#8599;
+                </a>
+              </li>
+              <li>
                 <button onClick={onOpenAdmin} className="text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer text-left">
                   Admin Console
                 </button>
