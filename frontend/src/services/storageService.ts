@@ -46,6 +46,15 @@ function toDbBlog(blog: BlogItem): Record<string, any> {
   };
 }
 
+// Newest blog first, by the blog's own date (not the time it was synced)
+export function sortBlogsByDate(list: BlogItem[], direction: 'desc' | 'asc' = 'desc'): BlogItem[] {
+  const t = (d?: string) => {
+    const n = Date.parse(d || '');
+    return Number.isNaN(n) ? 0 : n;
+  };
+  return [...list].sort((a, b) => (direction === 'desc' ? t(b.date) - t(a.date) : t(a.date) - t(b.date)));
+}
+
 function fromDbBlog(row: any): BlogItem {
   const slug = row.slug || '';
   return {
@@ -68,6 +77,10 @@ function fromDbBlog(row: any): BlogItem {
 export const storageService = {
   // --- BLOGS (Synchronous / Instant Cache) ---
   getBlogs(): BlogItem[] {
+    return sortBlogsByDate(this.getBlogsUnsorted());
+  },
+
+  getBlogsUnsorted(): BlogItem[] {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.BLOGS);
       if (!data) {
@@ -115,7 +128,7 @@ export const storageService = {
       }
 
       if (data && data.length > 0) {
-        const mapped = data.map(fromDbBlog);
+        const mapped = sortBlogsByDate(data.map(fromDbBlog));
         this.saveBlogs(mapped);
         return mapped;
       }

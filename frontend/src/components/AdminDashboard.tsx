@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
   LayoutDashboard,
   FileText,
   TrendingUp,
@@ -27,7 +29,7 @@ import {
   VideoItem,
   ContactInquiry
 } from '../data/initialData';
-import { storageService, CloudSettings } from '../services/storageService';
+import { storageService, CloudSettings, sortBlogsByDate } from '../services/storageService';
 import { testSupabaseConnection } from '../services/supabaseClient';
 
 interface AdminDashboardProps {
@@ -76,8 +78,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     img: '',
     author: 'Athish Ravikanth',
     readTime: '4 min read',
-    language: 'English'
+    language: 'English',
+    category: 'International Trade',
+    date: new Date().toISOString().slice(0, 10)
   });
+  const [blogFormTab, setBlogFormTab] = useState<'general' | 'content' | 'image' | 'categories'>('general');
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [blogFormError, setBlogFormError] = useState('');
+  const [blogDateSort, setBlogDateSort] = useState<'desc' | 'asc'>('desc');
   const [imageUploading, setImageUploading] = useState(false);
   const [imageUploadSuccess, setImageUploadSuccess] = useState('');
 
@@ -139,8 +147,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       img: '',
       author: 'Athish Ravikanth',
       readTime: '4 min read',
-      language: 'English'
+      language: 'English',
+      category: 'International Trade',
+      date: new Date().toISOString().slice(0, 10)
     });
+    setBlogFormTab('general');
+    setSlugTouched(false);
+    setBlogFormError('');
     setImageUploadSuccess('');
     setBlogModalOpen(true);
   };
@@ -155,15 +168,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       img: b.img,
       author: b.author,
       readTime: b.readTime,
-      language: b.language || 'English'
+      language: b.language || 'English',
+      category: b.category || 'International Trade',
+      date: (b.date || '').slice(0, 10) || new Date().toISOString().slice(0, 10)
     });
+    setBlogFormTab('general');
+    setSlugTouched(true);
+    setBlogFormError('');
     setImageUploadSuccess('');
     setBlogModalOpen(true);
   };
 
   const handleSaveBlog = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!blogForm.name || !blogForm.desc) return;
+    if (!blogForm.name.trim()) {
+      setBlogFormTab('general');
+      setBlogFormError('Please enter a post title.');
+      return;
+    }
+    if (!blogForm.desc.trim()) {
+      setBlogFormTab('general');
+      setBlogFormError('Please enter a short post description.');
+      return;
+    }
+    setBlogFormError('');
 
     const slug =
       blogForm.slug ||
@@ -186,7 +214,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       await storageService.addBlogAsync({
         ...blogForm,
         slug,
-        date: new Date().toISOString().slice(0, 10),
         img: finalImg
       });
     }
@@ -400,10 +427,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  const filteredBlogs = blogs.filter(
-    (b) =>
-      b.name.toLowerCase().includes(blogSearch.toLowerCase()) ||
-      b.desc.toLowerCase().includes(blogSearch.toLowerCase())
+  const filteredBlogs = sortBlogsByDate(
+    blogs.filter(
+      (b) =>
+        b.name.toLowerCase().includes(blogSearch.toLowerCase()) ||
+        b.desc.toLowerCase().includes(blogSearch.toLowerCase())
+    ),
+    blogDateSort
   );
 
   return (
@@ -714,7 +744,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <tr className="bg-zinc-900 border-b border-zinc-800 text-zinc-400 text-xs uppercase font-bold">
                         <th className="py-3 px-4">Article</th>
                         <th className="py-3 px-4">Author</th>
-                        <th className="py-3 px-4">Date</th>
+                        <th className="py-3 px-4">
+                          <button
+                            type="button"
+                            onClick={() => setBlogDateSort((d) => (d === 'desc' ? 'asc' : 'desc'))}
+                            className="inline-flex items-center gap-1 uppercase font-bold hover:text-white"
+                            title={blogDateSort === 'desc' ? 'Newest first (click for oldest first)' : 'Oldest first (click for newest first)'}
+                          >
+                            Date
+                            {blogDateSort === 'desc' ? <ArrowDown size={13} /> : <ArrowUp size={13} />}
+                          </button>
+                        </th>
                         <th className="py-3 px-4">Read Time</th>
                         <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
@@ -1194,173 +1234,286 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </main>
       </div>
 
-      {/* MODAL: ADD / EDIT BLOG */}
-      {blogModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-zinc-950 w-full max-w-2xl rounded-2xl border border-zinc-800 shadow-2xl p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
-              <h3 className="text-xl font-bold text-white">
-                {editingBlogId ? 'Edit Article' : 'Create New Article'}
-              </h3>
-              <button
-                onClick={() => setBlogModalOpen(false)}
-                className="text-zinc-500 hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveBlog} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-zinc-300 uppercase mb-1">
-                  Article Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Red Sea Disruption: Future of Indian Agri Exports"
-                  value={blogForm.name}
-                  onChange={(e) => setBlogForm({ ...blogForm, name: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#f97316]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 uppercase mb-1">
-                    Author
-                  </label>
-                  <input
-                    type="text"
-                    value={blogForm.author}
-                    onChange={(e) => setBlogForm({ ...blogForm, author: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#f97316]"
-                  />
+      {/* MODAL: ADD / EDIT BLOG (Post settings) */}
+      {blogModalOpen && (() => {
+        const slugify = (t: string) =>
+          t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+        const previewSlug = blogForm.slug || slugify(blogForm.name) || 'your-post-url';
+        const fullUrl = `${window.location.origin}/blog/${previewSlug}`;
+        const inputCls =
+          'w-full px-4 py-3 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#f97316]/60 focus:border-[#f97316]';
+        const labelCls = 'block text-sm font-semibold text-zinc-200 mb-1.5';
+        const tabs: { key: typeof blogFormTab; label: string }[] = [
+          { key: 'general', label: 'General' },
+          { key: 'content', label: 'Content' },
+          { key: 'image', label: 'Featured image' },
+          { key: 'categories', label: 'Categories' },
+        ];
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto"
+            onClick={() => setBlogModalOpen(false)}
+          >
+            <div
+              className="bg-zinc-950 w-full max-w-2xl rounded-2xl border border-zinc-800 shadow-2xl flex flex-col max-h-[92dvh] my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between px-6 pt-5 pb-3">
+                <div className="flex items-baseline gap-2">
+                  <h3 className="text-xl font-bold text-white font-['Poppins']">Post settings</h3>
+                  <span className="text-xs text-zinc-500">{editingBlogId ? 'Editing' : 'Draft'}</span>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 uppercase mb-1">
-                    Read Time
-                  </label>
-                  <input
-                    type="text"
-                    value={blogForm.readTime}
-                    onChange={(e) => setBlogForm({ ...blogForm, readTime: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#f97316]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 uppercase mb-1">
-                    Language
-                  </label>
-                  <select
-                    value={blogForm.language}
-                    onChange={(e) => setBlogForm({ ...blogForm, language: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#f97316]"
-                  >
-                    <option value="English">English</option>
-                    <option value="Thai">Thai (ไทย)</option>
-                    <option value="French">French (Français)</option>
-                    <option value="Arabic">Arabic (العربية)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Image Upload / URL */}
-              <div className="p-4 bg-zinc-900 rounded-xl border border-zinc-800 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-300 uppercase">Cover Image</span>
-                  {imageUploading && (
-                    <span className="text-xs text-amber-400 font-semibold animate-pulse">
-                      Uploading...
-                    </span>
-                  )}
-                  {imageUploadSuccess && (
-                    <span className="text-xs text-emerald-400 font-semibold">
-                      ✓ {imageUploadSuccess}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center gap-3">
-                  <label className="w-full sm:w-auto px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold rounded-lg cursor-pointer flex items-center justify-center gap-2 border border-zinc-700">
-                    <Upload size={14} />
-                    <span>Upload Image</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageFileChange}
-                      className="hidden"
-                    />
-                  </label>
-                  <span className="text-xs text-zinc-500">OR</span>
-                  <input
-                    type="url"
-                    placeholder="Paste direct Image URL (https://...)"
-                    value={blogForm.img}
-                    onChange={(e) => setBlogForm({ ...blogForm, img: e.target.value })}
-                    className="flex-1 w-full px-3 py-2 bg-zinc-950 border border-zinc-700 rounded-lg text-xs text-white"
-                  />
-                </div>
-
-                {blogForm.img && (
-                  <div className="h-28 w-full rounded-lg overflow-hidden border border-zinc-800 relative bg-zinc-950">
-                    <img
-                      src={blogForm.img}
-                      alt="Preview"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-zinc-300 uppercase mb-1">
-                  Summary / Excerpt *
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Key summary displayed on the card..."
-                  value={blogForm.desc}
-                  onChange={(e) => setBlogForm({ ...blogForm, desc: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#f97316]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-zinc-300 uppercase mb-1">
-                  Full Article Body
-                </label>
-                <textarea
-                  rows={6}
-                  placeholder="Full analysis text, background info, and insights..."
-                  value={blogForm.content}
-                  onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-zinc-900 border border-zinc-700 rounded-xl text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#f97316]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setBlogModalOpen(false)}
-                  className="px-5 py-2.5 text-zinc-400 hover:text-white text-xs font-bold uppercase"
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800"
+                  aria-label="Close"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold uppercase rounded-xl shadow-md"
-                >
-                  {editingBlogId ? 'Save Changes' : 'Publish Article'}
+                  ✕
                 </button>
               </div>
-            </form>
+
+              {/* Tabs */}
+              <div className="px-6 border-b border-zinc-800 flex gap-5 overflow-x-auto">
+                {tabs.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setBlogFormTab(t.key)}
+                    className={`py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors ${
+                      blogFormTab === t.key
+                        ? 'border-[#f97316] text-[#f97316]'
+                        : 'border-transparent text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={handleSaveBlog} className="flex flex-col min-h-0 flex-1">
+                <div className="px-6 py-5 space-y-5 overflow-y-auto flex-1">
+                  {blogFormError && (
+                    <div className="p-3 bg-rose-950/60 border border-rose-800 rounded-xl text-rose-300 text-sm">
+                      {blogFormError}
+                    </div>
+                  )}
+
+                  {/* GENERAL */}
+                  {blogFormTab === 'general' && (
+                    <>
+                      <div>
+                        <label className={labelCls}>Post title *</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Red Sea Disruption: Future of Indian Agri Exports"
+                          value={blogForm.name}
+                          onChange={(e) => {
+                            const name = e.target.value;
+                            setBlogForm((prev) => ({
+                              ...prev,
+                              name,
+                              slug: slugTouched ? prev.slug : slugify(name),
+                            }));
+                            setBlogFormError('');
+                          }}
+                          className={inputCls}
+                        />
+                      </div>
+
+                      <div>
+                        <label className={labelCls}>Post description *</label>
+                        <textarea
+                          rows={3}
+                          placeholder="A short summary shown on the blog card and in Google results."
+                          value={blogForm.desc}
+                          onChange={(e) => {
+                            setBlogForm({ ...blogForm, desc: e.target.value });
+                            setBlogFormError('');
+                          }}
+                          className={inputCls}
+                        />
+                      </div>
+
+                      <div>
+                        <label className={labelCls}>Post URL</label>
+                        <input
+                          type="text"
+                          placeholder="your-post-url"
+                          value={blogForm.slug}
+                          onChange={(e) => {
+                            setSlugTouched(true);
+                            setBlogForm({ ...blogForm, slug: slugify(e.target.value) });
+                          }}
+                          className={inputCls}
+                        />
+                        <p className="text-xs text-zinc-500 mt-1.5 break-all">
+                          Here's your full URL: <span className="text-zinc-300">{fullUrl}</span>
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className={labelCls}>Post author</label>
+                          <input
+                            type="text"
+                            value={blogForm.author}
+                            onChange={(e) => setBlogForm({ ...blogForm, author: e.target.value })}
+                            className={inputCls}
+                          />
+                        </div>
+                        <div>
+                          <label className={labelCls}>Post date</label>
+                          <input
+                            type="date"
+                            value={blogForm.date}
+                            onChange={(e) => setBlogForm({ ...blogForm, date: e.target.value })}
+                            className={`${inputCls} [color-scheme:dark]`}
+                          />
+                        </div>
+                        <div>
+                          <label className={labelCls}>Read time</label>
+                          <input
+                            type="text"
+                            placeholder="4 min read"
+                            value={blogForm.readTime}
+                            onChange={(e) => setBlogForm({ ...blogForm, readTime: e.target.value })}
+                            className={inputCls}
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* CONTENT */}
+                  {blogFormTab === 'content' && (
+                    <div>
+                      <label className={labelCls}>Full article</label>
+                      <textarea
+                        rows={14}
+                        placeholder="Write the full article here. Leave a blank line between paragraphs."
+                        value={blogForm.content}
+                        onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })}
+                        className={`${inputCls} leading-relaxed`}
+                      />
+                      <p className="text-xs text-zinc-500 mt-1.5">
+                        {blogForm.content.trim() ? blogForm.content.trim().split(/\s+/).length : 0} words
+                      </p>
+                    </div>
+                  )}
+
+                  {/* FEATURED IMAGE */}
+                  {blogFormTab === 'image' && (
+                    <div className="space-y-4">
+                      {blogForm.img ? (
+                        <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-zinc-800 bg-zinc-900">
+                          <img src={blogForm.img} alt="Featured" className="h-full w-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setBlogForm({ ...blogForm, img: '' })}
+                            className="absolute top-2 right-2 px-3 py-1.5 rounded-lg bg-black/70 text-white text-xs font-semibold hover:bg-black"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="w-full aspect-[16/9] rounded-xl border-2 border-dashed border-zinc-700 hover:border-[#f97316] bg-zinc-900/60 flex flex-col items-center justify-center gap-2 cursor-pointer text-zinc-400 hover:text-white transition-colors">
+                          <Upload size={26} />
+                          <span className="text-sm font-semibold">Click to upload featured image</span>
+                          <span className="text-xs text-zinc-500">JPG or PNG, ideally 1200×675 and under 300 KB</span>
+                          <input type="file" accept="image/*" onChange={handleImageFileChange} className="hidden" />
+                        </label>
+                      )}
+
+                      {imageUploading && (
+                        <p className="text-sm text-amber-400 font-semibold animate-pulse">Uploading...</p>
+                      )}
+                      {imageUploadSuccess && !imageUploading && (
+                        <p className="text-sm text-emerald-400 font-semibold">✓ {imageUploadSuccess}</p>
+                      )}
+
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        {blogForm.img && (
+                          <label className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-semibold rounded-xl cursor-pointer flex items-center justify-center gap-2 border border-zinc-700">
+                            <Upload size={15} />
+                            <span>Replace image</span>
+                            <input type="file" accept="image/*" onChange={handleImageFileChange} className="hidden" />
+                          </label>
+                        )}
+                        <input
+                          type="url"
+                          placeholder="…or paste an image link (https://...)"
+                          value={blogForm.img}
+                          onChange={(e) => setBlogForm({ ...blogForm, img: e.target.value })}
+                          className={`${inputCls} flex-1`}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* CATEGORIES */}
+                  {blogFormTab === 'categories' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className={labelCls}>Language</label>
+                        <select
+                          value={blogForm.language}
+                          onChange={(e) => setBlogForm({ ...blogForm, language: e.target.value })}
+                          className={inputCls}
+                        >
+                          <option value="English">English</option>
+                          <option value="Thai">Thai (ไทย)</option>
+                          <option value="Arabic">Arabic (العربية)</option>
+                          <option value="Russian">Russian (Русский)</option>
+                          <option value="Vietnamese">Vietnamese (Tiếng Việt)</option>
+                          <option value="Spanish">Spanish (Español)</option>
+                          <option value="French">French (Français)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className={labelCls}>Category</label>
+                        <select
+                          value={blogForm.category}
+                          onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}
+                          className={inputCls}
+                        >
+                          <option value="International Trade">International Trade</option>
+                          <option value="Export Strategy">Export Strategy</option>
+                          <option value="Agri Commodities">Agri Commodities</option>
+                          <option value="Shipping & Logistics">Shipping &amp; Logistics</option>
+                          <option value="Global Geopolitics">Global Geopolitics</option>
+                        </select>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer */}
+                <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-zinc-800">
+                  <span className="text-xs text-zinc-500 hidden sm:block">* required</span>
+                  <div className="flex items-center gap-3 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => setBlogModalOpen(false)}
+                      className="px-5 py-2.5 text-zinc-400 hover:text-white text-sm font-semibold"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={imageUploading}
+                      className="px-6 py-2.5 bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-50 text-white text-sm font-bold rounded-xl shadow-md"
+                    >
+                      {editingBlogId ? 'Save changes' : 'Publish'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* MODAL: ADD / EDIT MARKET RATE */}
       {rateModalOpen && (
