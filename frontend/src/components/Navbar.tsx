@@ -76,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </a>
 
         {/* Desktop Navigation Links (EXACT 6 SECTIONS) */}
-        <nav className="hidden lg:flex items-center gap-7 text-[15px] font-medium text-[#c05646]">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-[15px] font-medium text-[#c05646]">
           {/* 1. About Dropdown */}
           <div
             className="relative"
