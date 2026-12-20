@@ -84,7 +84,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             onMouseLeave={() => setOpenDropdown(null)}
           >
             <button
-              onClick={() => handleLinkClick('/our-story')}
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={openDropdown === 'about'}
+              onClick={() => setOpenDropdown('about')}
               className={`flex items-center gap-1.5 py-2 transition-colors cursor-pointer whitespace-nowrap hover:text-[#a83f30] ${
                 isAboutActive ? 'font-bold text-[#a83f30]' : 'text-[#c05646]'
               }`}
@@ -119,7 +122,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             onMouseLeave={() => setOpenDropdown(null)}
           >
             <button
-              onClick={() => handleLinkClick('/blog')}
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={openDropdown === 'blog'}
+              onClick={() => setOpenDropdown('blog')}
               className={`flex items-center gap-1.5 py-2 transition-colors cursor-pointer whitespace-nowrap hover:text-[#a83f30] ${
                 isBlogActive ? 'font-bold text-[#a83f30]' : 'text-[#c05646]'
               }`}
