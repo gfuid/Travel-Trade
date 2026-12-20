@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, ExternalLink } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
 interface NavbarProps {
@@ -195,6 +195,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Contacts
           </button>
+
+          {/* 7. CRM (external) */}
+          <a
+            href="https://crm.travel-trade.co.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 py-2 transition-colors whitespace-nowrap text-[#c05646] hover:text-[#a83f30]"
+          >
+            <span>CRM</span>
+            <ExternalLink size={13} />
+          </a>
         </nav>
 
         {/* Right CTA: "Inquire / Book Consultation" */}
@@ -318,6 +329,18 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Contacts
           </button>
+
+          {/* CRM (external) */}
+          <a
+            href="https://crm.travel-trade.co.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex w-full items-center gap-1.5 py-2 border-b border-zinc-100 text-sm font-semibold text-[#c05646]"
+          >
+            <span>CRM</span>
+            <ExternalLink size={13} />
+          </a>
 
           <div className="pt-2">
             <button
